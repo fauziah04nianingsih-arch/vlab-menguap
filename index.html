@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLab – Menguap (Kelas IV SD/MI)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+            --secondary-color: #FFB03B;
+            --accent-color: #FF5A5F;
+            --bg-color: #F0F4F8;
+            --card-bg: #FFFFFF;
+            --text-color: #2C3E50;
+            --shadow-style: 0 12px 28px rgba(0,0,0,0.06);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka', cursive;
+            color: #2C3E50;
+            text-align: center;
+        }
+
+        h1 { 
+            margin-bottom: 5px; 
+            font-size: 2.8rem; 
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { font-size: 1.3rem; color: var(--secondary-color); text-align: center; margin-top: 0; font-weight: 700; }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: var(--shadow-style);
+            padding: 35px;
+            margin-bottom: 25px;
+            box-sizing: border-box;
+            border: 1px solid rgba(74, 144, 226, 0.15);
+        }
+
+        /* Form Identitas */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 700; margin-bottom: 8px; color: #5A6B7C; font-size: 0.95rem; }
+        input[type="text"], input[type="number"], textarea {
+            width: 100%; padding: 12px 16px; border: 2px solid #E2E8F0; border-radius: 14px;
+            font-family: 'Quicksand', sans-serif; font-size: 1rem; box-sizing: border-box;
+            transition: all 0.3s ease; color: var(--text-color); font-weight: 500;
+        }
+        input:focus, textarea:focus {
+            border-color: #4A90E2;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.15);
+        }
+
+        /* Lab Simulation Area */
+        .lab-space {
+            background: linear-gradient(180deg, #BCE3FF 0%, #E8F5FF 100%);
+            height: 440px; border-radius: 20px; position: relative;
+            overflow: hidden; border: 3px solid #A4D4FF; margin: 20px 0;
+            display: flex; justify-content: center; align-items: flex-end;
+            box-shadow: inset 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Controls Panel */
+        .control-panel {
+            display: flex; justify-content: space-around; align-items: center;
+            background: #F4F8FA; padding: 12px; border-radius: 16px; margin-bottom: 20px; gap: 10px;
+            border: 1px solid #E2EEF5;
+        }
+
+        .btn {
+            font-family: 'Fredoka', cursive; padding: 10px 22px;
+            border: none; border-radius: 50px; cursor: pointer;
+            font-size: 0.95rem; transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .btn-primary { background: var(--primary-gradient); color: white; }
+        .btn-primary:disabled { background: #CBD5E1; cursor: not-allowed; }
+        .btn-reset { background: #94A3B8; color: white; }
+
+        .display-info {
+            font-family: 'Fredoka', cursive; font-size: 1.3rem;
+            color: #334155; background: white; padding: 6px 18px;
+            border-radius: 12px; border: 2px solid #E2E8F0;
+            display: inline-block;
+        }
+
+        .lab-setup { position: relative; width: 220px; height: 340px; margin-bottom: 10px; }
+
+        .gelas-ukur {
+            position: absolute; bottom: 140px; left: 50%; transform: translateX(-50%);
+            width: 80px; height: 120px; border: 4px solid rgba(255, 255, 255, 0.9);
+            border-top: none; border-radius: 0 0 12px 12px;
+            background: rgba(255,255,255,0.15); z-index: 4;
+        }
+        .air {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; 
+            background: linear-gradient(180deg, rgba(52, 152, 219, 0.5) 0%, rgba(41, 128, 185, 0.7) 100%); 
+            border-radius: 0 0 8px 8px;
+            transition: height 1s ease; overflow: hidden;
+        }
+
+        .notif-selesai {
+            position: absolute; top: 45px; left: 50%; transform: translateX(-50%);
+            background-color: #EF4444; color: white; padding: 4px 10px;
+            border-radius: 20px; font-family: 'Fredoka', cursive; font-size: 11px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 10; display: none;
+            animation: bounce 0.5s infinite alternate; white-space: nowrap;
+        }
+        @keyframes bounce {
+            0% { transform: translateX(-50%) translateY(0); }
+            100% { transform: translateX(-50%) translateY(-4px); }
+        }
+
+        #air-mengalir {
+            position: absolute; top: 135px; left: 50%; transform: translateX(18px); 
+            width: 6px; height: 0; background: linear-gradient(90deg, rgba(52,152,219,0.6) 0%, rgba(41,128,185,0.8) 100%);
+            display: none; z-index: 5; transition: height 0.4s ease; border-radius: 4px;
+        }
+
+        .uap-dalam-air { position: absolute; width: 100%; height: 100%; top: 0; left: 0; display: none; }
+        .gelembung {
+            position: absolute; background: rgba(255,255,255,0.7); border-radius: 50%;
+            bottom: -10px; animation: mendidih 0.8s infinite ease-out;
+        }
+        @keyframes mendidih {
+            0% { transform: translateY(0) scale(0.4); opacity: 0.9; }
+            100% { transform: translateY(-90px) scale(1.4); opacity: 0; }
+        }
+
+        .tripod { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 130px; height: 135px; z-index: 2; }
+        .tripod-top { position: absolute; top: 0; width: 130px; height: 8px; background: #334155; border-radius: 4px; }
+        .leg { position: absolute; top: 0; width: 6px; height: 135px; background: #475569; border-radius: 4px; }
+        .leg-left { left: 0; transform: rotate(12deg); transform-origin: top left; }
+        .leg-right { right: 0; transform: rotate(-12deg); transform-origin: top right; }
+
+        .kawat-kasa { position: absolute; bottom: 132px; left: 50%; transform: translateX(-50%); width: 115px; height: 6px; background: #64748B; z-index: 3; border-radius: 2px; }
+
+        .pembakar { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 64px; height: 50px; background: linear-gradient(135deg, #FF9F43 0%, #FF6B6B 100%); border-radius: 16px 16px 6px 6px; z-index: 1; }
+        .api {
+            position: absolute; top: -26px; left: 50%; transform: translateX(-50%) scale(0); 
+            width: 24px; height: 34px; background: #FF5A5F; border-radius: 50% 50% 20% 20%;
+            transform-origin: bottom center; transition: transform 0.4s ease;
+            box-shadow: 0 0 20px rgba(255, 90, 95, 0.7); z-index: 2;
+        }
+        .api.menyala { animation: flicker 0.1s infinite alternate; }
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-3deg); background: #FF5A5F; }
+            100% { transform: translateX(-50%) scale(1.15) rotate(3deg); background: #FF9F43; }
+        }
+
+        .thermometer { position: absolute; top: 20px; right: 25px; width: 20px; height: 190px; background: #FFF; border: 3px solid #94A3B8; border-radius: 12px; }
+        .mercuri { position: absolute; bottom: 0; left: 4px; width: 12px; height: 27%; background: linear-gradient(to top, #E74C3C, #FF6B6B); border-radius: 6px; transition: height 0.5s; }
+
+        .gelas-sumber {
+            position: absolute; bottom: 15px; left: 30px; width: 64px; height: 85px;
+            border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 0 0 8px 8px;
+            background: rgba(255,255,255,0.2); cursor: grab; z-index: 10;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: top right;
+        }
+        .air-sumber { position: absolute; bottom: 0; width: 100%; height: 80%; background: rgba(52, 152, 219, 0.7); border-radius: 0 0 5px 5px; }
+
+        .pouring-anim { left: 50% !important; bottom: 262px !important; transform: translateX(-16px) rotate(-55deg) !important; }
+
+        .digital-record-box { background-color: #1E293B; color: #38BDF8; padding: 18px; border-radius: 16px; font-family: 'Quicksand', sans-serif; font-size: 0.95rem; border-left: 6px solid #38BDF8; margin-top: 15px; }
+        .record-line { margin-bottom: 8px; }
+        .record-line span { color: #FFFFFF; font-weight: 700; }
+
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 12px; overflow: hidden; }
+        th, td { border: 1px solid #E2E8F0; padding: 14px; text-align: center; }
+        th { background-color: #F8FAFC; color: #4A90E2; font-family: 'Fredoka', cursive; }
+        
+        .temp-input-group { display: inline-flex; align-items: center; border: 2px solid #CBD5E1; border-radius: 10px; overflow: hidden; width: 130px; }
+        .temp-input-group input { border: none !important; padding: 8px 10px !important; text-align: center; width: 75px !important; font-weight: 700; background: transparent; }
+        .temp-input-group .unit-box { background-color: #F1F5F9; color: #64748B; font-weight: 700; padding: 8px 12px; border-left: 2px solid #CBD5E1; }
+
+        .wujud-input { width: 90%; padding: 8px 12px; border: 2px solid #CBD5E1; border-radius: 10px; text-align: center; }
+
+        .pertanyaan-box { background: #F8FAFC; padding: 15px; border-radius: 14px; margin-bottom: 15px; border: 1px solid #E2E8F0; }
+        .pertanyaan-box p { margin-top: 0; font-weight: 700; color: #475569; }
+
+        /* Style Penjelasan Praktikum */
+        #explanation-container {
+            background: #F0FDF4; border-left: 6px solid #22C55E; display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>VLab – Menguap</h1>
+        <div class="subtitle">untuk kelas IV SD/MI</div>
+        <hr style="border: 0; height: 3px; background: #E2E8F0; margin: 15px 0;">
+        
+        <h3>📝 Identitas Peserta Didik</h3>
+        <div class="form-group">
+            <label>Nama Lengkap:</label>
+            <input type="text" id="nama" placeholder="Masukkan nama...">
+        </div>
+        <div class="form-group">
+            <label>Kelas / Nomor Absen:</label>
+            <input type="text" id="kelas" placeholder="Contoh: IV A / 01">
+        </div>
+        <div class="form-group">
+            <label>Asal Sekolah:</label>
+            <input type="text" id="sekolah" placeholder="Nama sekolah...">
+        </div>
+    </div>
+
+    <div class="container">
+        <h3>🔬 Ruang Simulasi Virtual</h3>
+        
+        <div class="control-panel">
+            <div>⏱️ <span id="timer-display" class="display-info">00:00</span></div>
+            <div>🌡️ <span id="suhu-display" class="display-info">27 °C</span></div>
+            <button id="btn-aksi" class="btn btn-primary" onclick="mulaiSimulasi()" disabled>Mulai Pembakaran</button>
+            <button id="btn-reset" class="btn btn-reset" onclick="resetLab()">Ulangi Praktikum</button>
+        </div>
+
+        <div class="lab-space" id="drop-zone" ondragover="event.preventDefault()" ondrop="dropGelas(event)">
+            <div id="gelas-sumber" class="gelas-sumber" draggable="true" ondragstart="event.dataTransfer.setData('text', 'air')">
+                <div id="air-sumber" class="air-sumber"></div>
+                <div style="font-size:9px; color:white; text-align:center; margin-top:22px; font-weight:bold; font-family:'Fredoka'; pointer-events: none;">GESER ME</div>
+            </div>
+
+            <div id="air-mengalir"></div>
+
+            <div class="lab-setup">
+                <div id="notif-selesai" class="notif-selesai">✨ Praktikum Selesai!</div>
+                <div id="gelas-ukur" class="gelas-ukur">
+                    <div id="air-lab" class="air">
+                        <div id="uap-dalam-air" class="uap-dalam-air"></div>
+                    </div>
+                </div>
+                <div class="kawat-kasa"></div>
+                <div class="tripod">
+                    <div class="tripod-top"></div>
+                    <div class="leg leg-left"></div>
+                    <div class="leg leg-right"></div>
+                </div>
+                <div class="pembakar"><div class="api" id="api"></div></div>
+            </div>
+            <div class="thermometer"><div id="mercuri" class="mercuri"></div></div>
+        </div>
+
+        <div class="digital-record-box" id="digital-record">
+            <div style="font-weight: 700; color: #FFF; margin-bottom: 12px; font-size: 1.05rem;">📊 HASIL REKAM DATA DIGITAL LAB (BANTUAN):</div>
+            <div id="log-0" class="record-line">⏱️ Menit 00:00 (Awal) = Suhu: <span>--</span> | Wujud Zat: <span>--</span></div>
+            <div id="log-1" class="record-line">⏱️ Menit 01:00 = Suhu: <span>--</span> | Wujud Zat: <span>--</span></div>
+            <div id="log-3" class="record-line">⏱️ Menit 03:00 = Suhu: <span>--</span> | Wujud Zat: <span>--</span></div>
+            <div id="log-5" class="record-line">⏱️ Menit 05:00 = Suhu: <span>--</span> | Wujud Zat: <span>--</span></div>
+            <div id="log-7" class="record-line">⏱️ Menit 07:00 (Selesai) = Suhu: <span>--</span> | Wujud Zat: <span>--</span></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h3>📊 Tabel Hasil Pengamatan</h3>
+        <table>
+            <thead>
+                <tr><th>Waktu (Menit)</th><th>Suhu (°C)</th><th>Wujud Zat (Isi Sendiri)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>00:00 (Awal)</td><td><div class="temp-input-group"><input type="number" id="suhu-0"><div class="unit-box">°C</div></div></td><td><input type="text" id="wujud-0" class="wujud-input" placeholder="Contoh: Cair"></td></tr>
+                <tr><td>01:00</td><td><div class="temp-input-group"><input type="number" id="suhu-1"><div class="unit-box">°C</div></div></td><td><input type="text" id="wujud-1" class="wujud-input" placeholder="..."></td></tr>
+                <tr><td>03:00</td><td><div class="temp-input-group"><input type="number" id="suhu-3"><div class="unit-box">°C</div></div></td><td><input type="text" id="wujud-3" class="wujud-input" placeholder="..."></td></tr>
+                <tr><td>05:00</td><td><div class="temp-input-group"><input type="number" id="suhu-5"><div class="unit-box">°C</div></div></td><td><input type="text" id="wujud-5" class="wujud-input" placeholder="..."></td></tr>
+                <tr><td>07:00 (Selesai)</td><td><div class="temp-input-group"><input type="number" id="suhu-7"><div class="unit-box">°C</div></div></td><td><input type="text" id="wujud-7" class="wujud-input" placeholder="..."></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="container">
+        <h3>❓ Pertanyaan & Kesimpulan</h3>
+        <div class="pertanyaan-box"><p>1. Apa yang terjadi pada air setelah dipanaskan beberapa menit?</p><textarea id="q1" rows="2"></textarea></div>
+        <div class="pertanyaan-box"><p>2. Munculnya uap air menunjukkan perubahan dari zat .... menjadi zat ....</p><textarea id="q2" rows="2"></textarea></div>
+        <div class="pertanyaan-box"><p>3. Sebutkan 3 contoh lain dari proses perubahan wujud zat menguap!</p><textarea id="q3" rows="3"></textarea></div>
+        
+        <h3>💡 Kesimpulan</h3>
+        <textarea id="kesimpulan" rows="4" style="width:100%;" placeholder="Tuliskan kesimpulanmu..."></textarea>
+    </div>
+
+    <div class="container" id="explanation-container">
+        <h3 style="border-left: 10px solid #22C55E; padding-left: 15px; text-align: left;">📖 Penjelasan Ilmiah</h3>
+        <p>Praktikum yang telah kamu lakukan membuktikan peristiwa <b>Menguap</b>. Menguap adalah perubahan wujud benda dari <b>cair menjadi gas</b>. </p>
+        <p>Ketika air diberikan panas (kalor) dari api, suhu air meningkat hingga mencapai 100°C (titik didih). Energi panas ini membuat partikel air bergerak sangat cepat dan melepaskan diri ke udara menjadi uap air. Itulah mengapa kita melihat gelembung dan uap, serta melihat volume air di gelas ukur semakin berkurang.</p>
+    </div>
+
+    <div class="container" style="text-align: center;">
+        <button class="btn btn-primary" style="font-size: 1.1rem; padding: 12px 35px; border-radius: 50px;" onclick="unduhLaporan()">📥 Unduh Laporan (.doc)</button>
+    </div>
+
+    <script>
+        let airDituang = false;
+        let simulasiBerjalan = false;
+        let waktuMenit = 0;
+        let suhuSekarang = 27;
+        let intervalSimulasi;
+
+        // Tampilkan penjelasan jika kesimpulan mulai diisi
+        document.getElementById('kesimpulan').addEventListener('input', function() {
+            if(this.value.length > 5) {
+                document.getElementById('explanation-container').style.display = 'block';
+            }
+        });
+
+        function dropGelas(ev) {
+            ev.preventDefault();
+            if(airDituang) return;
+            const source = document.getElementById('gelas-sumber');
+            const stream = document.getElementById('air-mengalir');
+            source.classList.add('pouring-anim');
+            setTimeout(() => {
+                stream.style.display = 'block';
+                stream.style.height = '122px';
+                document.getElementById('air-sumber').style.height = '0%';
+            }, 800);
+            setTimeout(() => { document.getElementById('air-lab').style.height = '70%'; }, 1300);
+            setTimeout(() => {
+                stream.style.height = '0';
+                setTimeout(() => { stream.style.display = 'none'; }, 400);
+                source.classList.remove('pouring-anim');
+                airDituang = true;
+                document.getElementById('btn-aksi').disabled = false;
+                updateRecord(0, 27, "Cair (Suhu Ruang)");
+            }, 2300);
+        }
+
+        function buatGelembung() {
+            const container = document.getElementById('uap-dalam-air');
+            container.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const b = document.createElement('div');
+                b.className = 'gelembung';
+                b.style.left = Math.random() * 85 + '%';
+                b.style.width = b.style.height = (Math.random() * 6 + 3) + 'px';
+                b.style.animationDelay = Math.random() * 0.8 + 's';
+                container.appendChild(b);
+            }
+        }
+
+        function updateRecord(min, suhu, wujud) {
+            const log = document.getElementById(`log-${min}`);
+            if(log) {
+                let formatWaktu = `0${min}:00`;
+                log.innerHTML = `⏱️ Menit ${formatWaktu}${min === 0 ? ' (Awal)' : min === 7 ? ' (Selesai)' : ''} = Suhu: <span>${suhu} °C</span> | Wujud Zat: <span>${wujud}</span>`;
+            }
+        }
+
+        function mulaiSimulasi() {
+            if(!airDituang || simulasiBerjalan) return;
+            simulasiBerjalan = true;
+            const api = document.getElementById('api');
+            api.style.transform = 'translateX(-50%) scale(1)';
+            api.classList.add('menyala');
+            document.getElementById('btn-aksi').innerText = 'Pemanasan...';
+            document.getElementById('btn-aksi').disabled = true;
+
+            intervalSimulasi = setInterval(() => {
+                waktuMenit++;
+                if (waktuMenit <= 5) suhuSekarang += 15;
+                if (suhuSekarang > 100 || waktuMenit >= 5) suhuSekarang = 100;
+
+                if(waktuMenit >= 1) updateRecord(1, 42, "Cair (Hangat)");
+                if(waktuMenit >= 3) {
+                    document.getElementById('uap-dalam-air').style.display = 'block';
+                    buatGelembung();
+                    document.getElementById('air-lab').style.height = (70 - (waktuMenit * 4)) + '%';
+                }
+
+                document.getElementById('timer-display').innerText = `0${waktuMenit}:00`;
+                document.getElementById('suhu-display').innerText = `${suhuSekarang} °C`;
+                document.getElementById('mercuri').style.height = suhuSekarang + '%';
+
+                let wujudZat = "Cair (Panas)";
+                if (suhuSekarang >= 100) wujudZat = "Mendidih & Menguap";
+                else if (waktuMenit >= 3) wujudZat = "Cair (Mulai Menguap)";
+                
+                if([3, 5, 7].includes(waktuMenit)) updateRecord(waktuMenit, suhuSekarang, wujudZat);
+
+                if(waktuMenit >= 7) {
+                    clearInterval(intervalSimulasi);
+                    api.style.transform = 'translateX(-50%) scale(0)';
+                    api.classList.remove('menyala');
+                    document.getElementById('btn-aksi').innerText = 'Selesai';
+                    document.getElementById('notif-selesai').style.display = 'block';
+                }
+            }, 1500);
+        }
+
+        function resetLab() { location.reload(); }
+
+        function unduhLaporan() {
+            const nama = document.getElementById('nama').value || '---';
+            const konten = `LAPORAN PRAKTIKUM VLAB – MENGUAP\n` +
+                           `Nama: ${nama}\nKelas: ${document.getElementById('kelas').value}\n` +
+                           `Tabel:\n` +
+                           `00:00 - ${document.getElementById('suhu-0').value}°C (${document.getElementById('wujud-0').value})\n` +
+                           `07:00 - ${document.getElementById('suhu-7').value}°C (${document.getElementById('wujud-7').value})\n` +
+                           `Kesimpulan: ${document.getElementById('kesimpulan').value}`;
+            const blob = new Blob([konten], {type: 'application/msword'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Laporan_Menguap_${nama}.doc`;
+            link.click();
+        }
+    </script>
+</body>
+</html>
